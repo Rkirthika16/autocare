@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare | Smart Vehicle Maintenance &amp; Reminder System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">AUTO<span>CARE</span></a>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="catalogue.html">Catalogue</a>
+        <a href="calculator.html">Expenses</a>
+        <a href="budget.html">Budget</a>
+        <a href="dashboard.html">React Dashboard</a>
+        <a href="checklist.html">To-Do List</a>
+        <a href="community.html">Community</a>
+        <a href="experiments.html">All 15 Expts</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-content">
+        <p class="tagline">PROJECT 2 · EXPERIMENTS 1 – 15</p>
+        <h1>Drive Smart.<br><span>Stay Ahead.</span></h1>
+        <p class="description">
+            A complete full-stack Smart Vehicle Maintenance and Reminder System — covering
+            static pages, JS calculators, XML + CSS schedules, Node/SQLite REST APIs,
+            Authentication, OTP verification, Shopping Cart &amp; Payment, React Dashboard,
+            Secure Community, and a React Maintenance To-Do List.
+        </p>
+        <div class="hero-actions">
+            <a href="dashboard.html" class="btn">Open React Dashboard</a>
+            <a href="experiments.html" class="outline-btn">Browse All 15 Experiments</a>
+            <span id="apiStatusBadge" class="status-pill status-info">Checking backend...</span>
+        </div>
+    </div>
+    <div class="car-container">
+        <img
+            src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1400&auto=format&fit=crop"
+            alt="Premium sports car"
+            class="car-image">
+    </div>
+</section>
+
+<section class="features" id="features">
+    <p class="tagline">BUILT FOR EVERY DRIVER</p>
+    <h2>Smarter Care for Every Drive</h2>
+
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🚘</div>
+            <h3>Vehicle Profile (Expt 1, 12)</h3>
+            <p>Manage multiple vehicles, odometer readings, fuel type, health meter, and service history synced with SQLite.</p>
+            <div class="card-actions"><a href="profile.html" class="outline-btn btn-sm">View Profile →</a></div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📋</div>
+            <h3>Maintenance Catalogue (Expt 2)</h3>
+            <p>Browse 9 maintenance services with detailed inclusions, pricing, duration, and quick add-to-cart actions.</p>
+            <div class="card-actions"><a href="catalogue.html" class="outline-btn btn-sm">Explore Services →</a></div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💰</div>
+            <h3>Expense Calculator (Expt 3)</h3>
+            <p>Compute total maintenance expenses and cost factors using JavaScript sum and product operations.</p>
+            <div class="card-actions"><a href="calculator.html" class="outline-btn btn-sm">Open Calculator →</a></div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💳</div>
+            <h3>Budget Calculator (Expt 4)</h3>
+            <p>Calculate remaining budget, surplus/deficit, cost per service, and monthly averages using difference &amp; quotient.</p>
+            <div class="card-actions"><a href="budget.html" class="outline-btn btn-sm">Plan Budget →</a></div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🗂️</div>
+            <h3>XML &amp; Styled Schedule (Expt 5, 6)</h3>
+            <p>Well-formed XML vehicle records plus CSS-styled XML maintenance schedules for 3 sample vehicles.</p>
+            <div class="card-actions">
+                <a href="records.xml" class="outline-btn btn-sm">records.xml</a>
+                <a href="schedule.xml" class="outline-btn btn-sm">schedule.xml</a>
+            </div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔌</div>
+            <h3>REST API &amp; SQLite DB (Expt 7, 13)</h3>
+            <p>GET/POST/PATCH/DELETE APIs backed by Node.js built-in SQLite with live schema inspection &amp; JSON export.</p>
+            <div class="card-actions">
+                <a href="api-docs.html" class="outline-btn btn-sm">API Tester</a>
+                <a href="database.html" class="outline-btn btn-sm">Database</a>
+            </div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔐</div>
+            <h3>Auth &amp; OTP Manager (Expt 8, 11)</h3>
+            <p>Salted scrypt passwords, HMAC signed sessions, HttpOnly cookies, and 6-digit CSPRNG OTP verification.</p>
+            <div class="card-actions">
+                <a href="login.html" class="outline-btn btn-sm">Login</a>
+                <a href="otp.html" class="outline-btn btn-sm">OTP Manager</a>
+            </div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🛒</div>
+            <h3>Cart &amp; Payment (Expt 9, 10)</h3>
+            <p>Add maintenance plans, apply coupons, choose payment method, and generate receipts — also inside React Dashboard.</p>
+            <div class="card-actions">
+                <a href="cart.html" class="outline-btn btn-sm">Open Cart</a>
+                <a href="dashboard.html" class="outline-btn btn-sm">React UI</a>
+            </div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🛡️</div>
+            <h3>Community &amp; To-Do List (Expt 14, 15)</h3>
+            <p>XSS-safe owner forum with likes, comments &amp; moderation flags, plus a React maintenance checklist &amp; reminders app.</p>
+            <div class="card-actions">
+                <a href="community.html" class="outline-btn btn-sm">Community</a>
+                <a href="checklist.html" class="outline-btn btn-sm">To-Do List</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="features" id="services">
+    <p class="tagline">PROFESSIONAL VEHICLE CARE</p>
+    <h2>Our Maintenance Services</h2>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🛢️</div>
+            <h3>Oil Change</h3>
+            <p>Engine oil replacement and filter inspection.</p>
+            <div class="price-tag">₹1,500</div>
+            <div class="card-actions"><a href="service_details.html?service=oil" class="outline-btn btn-sm">View Details →</a></div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🛞</div>
+            <h3>Tyre Service</h3>
+            <p>Tyre pressure and wheel alignment check.</p>
+            <div class="price-tag">₹800</div>
+            <div class="card-actions"><a href="service_details.html?service=tyre" class="outline-btn btn-sm">View Details →</a></div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🛑</div>
+            <h3>Brake Inspection</h3>
+            <p>Brake pads and braking system inspection.</p>
+            <div class="price-tag">₹1,200</div>
+            <div class="card-actions"><a href="service_details.html?service=brake" class="outline-btn btn-sm">View Details →</a></div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔋</div>
+            <h3>Battery Service</h3>
+            <p>Battery health and voltage inspection.</p>
+            <div class="price-tag">₹500</div>
+            <div class="card-actions"><a href="service_details.html?service=battery" class="outline-btn btn-sm">View Details →</a></div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">⚙️</div>
+            <h3>Engine Service</h3>
+            <p>Engine performance and component inspection.</p>
+            <div class="price-tag">₹2,500</div>
+            <div class="card-actions"><a href="service_details.html?service=engine" class="outline-btn btn-sm">View Details →</a></div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🚘</div>
+            <h3>Full Car Service</h3>
+            <p>Complete vehicle inspection and maintenance.</p>
+            <div class="price-tag">₹4,000</div>
+            <div class="card-actions"><a href="service_details.html?service=full" class="outline-btn btn-sm">View Details →</a></div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">❄️</div>
+            <h3>AC Service</h3>
+            <p>Air conditioning and cooling inspection.</p>
+            <div class="price-tag">₹1,000</div>
+            <div class="card-actions"><a href="service_details.html?service=ac" class="outline-btn btn-sm">View Details →</a></div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">✨</div>
+            <h3>Car Washing</h3>
+            <p>Exterior washing and interior cleaning.</p>
+            <div class="price-tag">₹600</div>
+            <div class="card-actions"><a href="service_details.html?service=wash" class="outline-btn btn-sm">View Details →</a></div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔍</div>
+            <h3>General Inspection</h3>
+            <p>Check vehicle parts and safety conditions.</p>
+            <div class="price-tag">₹700</div>
+            <div class="card-actions"><a href="service_details.html?service=inspection" class="outline-btn btn-sm">View Details →</a></div>
+        </div>
+    </div>
+    <br><br>
+    <a href="catalogue.html" class="btn">Explore Full Catalogue →</a>
+</section>
+
+<footer>
+    <h3>AUTO<span>CARE</span></h3>
+    <p>Smart Vehicle Maintenance and Reminder System · Experiments 1–15</p>
+    <p>© 2026 AutoCare. Designed for a smarter journey.</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

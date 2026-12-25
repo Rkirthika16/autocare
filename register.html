@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare | Registration (Expt 8)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">AUTO<span>CARE</span></a>
+</nav>
+
+<section class="auth-page">
+    <div class="auth-card">
+        <p class="tagline">EXPERIMENT 8 · USER REGISTRATION</p>
+        <h2>Create Account</h2>
+        <p class="auth-subtitle">Passwords are salted &amp; hashed with Node.js scrypt before storing in SQLite.</p>
+
+        <form id="registerForm">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" placeholder="Enter your full name" required minlength="2">
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="you@example.com" required autocomplete="email">
+
+            <label for="phone">Mobile Number (10 digits)</label>
+            <input type="tel" id="phone" placeholder="9876543210" pattern="[0-9]{10}" maxlength="10" required>
+
+            <label for="location">Location</label>
+            <input type="text" id="location" placeholder="City, State" value="Tamil Nadu, India">
+
+            <label for="password">Password (min 8 chars)</label>
+            <input type="password" id="password" placeholder="Create a strong password" minlength="8" required autocomplete="new-password">
+
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" placeholder="Confirm your password" required autocomplete="new-password">
+
+            <div class="show-password">
+                <input type="checkbox" id="showPassword">
+                <label for="showPassword">Show Password</label>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn auth-btn">Create Account &amp; Verify OTP</button>
+        </form>
+
+        <div id="regError" style="margin-top: 14px; color: #fca5a5; font-size: 13px; text-align: center;"></div>
+
+        <p class="auth-bottom">
+            Already have an account? <a href="login.html">Sign In</a>
+        </p>
+        <a href="index.html" class="back-link">← Back to Home</a>
+    </div>
+</section>
+
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script>
+document.getElementById("showPassword").addEventListener("change", (e) => {
+    const type = e.target.checked ? "text" : "password";
+    document.getElementById("password").type = type;
+    document.getElementById("confirmPassword").type = type;
+});
+
+document.getElementById("registerForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("regError");
+    const btn = document.getElementById("submitBtn");
+    errEl.textContent = "";
+
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    if (password !== confirmPassword) {
+        errEl.textContent = "Passwords do not match.";
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Creating account...";
+
+    try {
+        const res = await AutoCareAPI.post("/api/auth/register", {
+            fullName: document.getElementById("name").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            location: document.getElementById("location").value.trim(),
+            password
+        });
+        if (res.token) AutoCareAPI.setToken(res.token);
+        AutoCareAPI.notifyAuthUpdated(res.user);
+        AutoCareAPI.showToast("Account created! Complete OTP verification.", "success");
+        setTimeout(() => { window.location.href = "otp.html"; }, 600);
+    } catch (err) {
+        errEl.textContent = err.message;
+        btn.disabled = false;
+        btn.textContent = "Create Account & Verify OTP";
+    }
+});
+</script>
+</body>
+</html>

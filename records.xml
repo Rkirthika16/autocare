@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Experiment 5: XML Vehicle and Maintenance Records -->
+<vehicleRecords system="AutoCare" version="2.0" generated="2026-12-24">
+    <vehicle id="V-101" category="Car">
+        <owner>
+            <name>Aarav Sharma</name>
+            <email>demo@autocare.local</email>
+            <phone>9876543210</phone>
+            <city>Chennai, Tamil Nadu</city>
+        </owner>
+        <specifications>
+            <brand>Porsche</brand>
+            <model>911 Carrera</model>
+            <year>2024</year>
+            <registrationNumber>TN-01-AC-0911</registrationNumber>
+            <fuelType>Petrol</fuelType>
+            <transmission>Automatic</transmission>
+            <color>Jet Black</color>
+            <odometerKm>12500</odometerKm>
+            <healthScore>95</healthScore>
+        </specifications>
+        <maintenanceHistory>
+            <record id="M-1001" status="Completed">
+                <serviceName>Full Car Service</serviceName>
+                <date>2026-12-01</date>
+                <odometerKm>12500</odometerKm>
+                <cost currency="INR">4000.00</cost>
+                <serviceCenter>AutoCare Hub Chennai</serviceCenter>
+                <notes>All 40 safety checkpoints passed</notes>
+            </record>
+            <record id="M-1002" status="Completed">
+                <serviceName>Tyre Service &amp; Alignment</serviceName>
+                <date>2026-09-12</date>
+                <odometerKm>9800</odometerKm>
+                <cost currency="INR">800.00</cost>
+                <serviceCenter>AutoCare Hub Chennai</serviceCenter>
+                <notes>Nitrogen topped to 33 PSI</notes>
+            </record>
+        </maintenanceHistory>
+        <upcomingReminder>
+            <title>Synthetic Oil Change</title>
+            <dueDate>2027-01-10</dueDate>
+            <priority>High</priority>
+        </upcomingReminder>
+    </vehicle>
+
+    <vehicle id="V-102" category="SUV">
+        <owner>
+            <name>Aarav Sharma</name>
+            <email>demo@autocare.local</email>
+            <phone>9876543210</phone>
+            <city>Chennai, Tamil Nadu</city>
+        </owner>
+        <specifications>
+            <brand>Hyundai</brand>
+            <model>Creta SX</model>
+            <year>2023</year>
+            <registrationNumber>TN-09-CR-4421</registrationNumber>
+            <fuelType>Diesel</fuelType>
+            <transmission>Automatic</transmission>
+            <color>Phantom White</color>
+            <odometerKm>28400</odometerKm>
+            <healthScore>86</healthScore>
+        </specifications>
+        <maintenanceHistory>
+            <record id="M-2001" status="Completed">
+                <serviceName>Oil Change</serviceName>
+                <date>2026-10-15</date>
+                <odometerKm>26800</odometerKm>
+                <cost currency="INR">1500.00</cost>
+                <serviceCenter>AutoCare Express Anna Nagar</serviceCenter>
+                <notes>Changed engine oil and air filter</notes>
+            </record>
+        </maintenanceHistory>
+        <upcomingReminder>
+            <title>Brake Pad Inspection</title>
+            <dueDate>2026-12-30</dueDate>
+            <priority>High</priority>
+        </upcomingReminder>
+    </vehicle>
+
+    <vehicle id="V-103" category="Motorcycle">
+        <owner>
+            <name>Priya Nair</name>
+            <email>priya@autocare.local</email>
+            <phone>9876501234</phone>
+            <city>Coimbatore, Tamil Nadu</city>
+        </owner>
+        <specifications>
+            <brand>Royal Enfield</brand>
+            <model>Classic 350</model>
+            <year>2025</year>
+            <registrationNumber>TN-37-RE-3500</registrationNumber>
+            <fuelType>Petrol</fuelType>
+            <transmission>Manual</transmission>
+            <color>Stealth Black</color>
+            <odometerKm>6200</odometerKm>
+            <healthScore>92</healthScore>
+        </specifications>
+        <maintenanceHistory>
+            <record id="M-3001" status="Completed">
+                <serviceName>General Inspection</serviceName>
+                <date>2026-11-10</date>
+                <odometerKm>5900</odometerKm>
+                <cost currency="INR">700.00</cost>
+                <serviceCenter>AutoCare Moto Coimbatore</serviceCenter>
+                <notes>Drive chain cleaned, lubed and tensioned</notes>
+            </record>
+        </maintenanceHistory>
+        <upcomingReminder>
+            <title>First Year Brake Fluid Flush</title>
+            <dueDate>2027-02-10</dueDate>
+            <priority>Medium</priority>
+        </upcomingReminder>
+    </vehicle>
+</vehicleRecords>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="schedule.css"?>
+<!-- Experiment 6: XML + CSS Styled Maintenance-Task List with 3 Samples -->
+<maintenanceSchedules>
+    <header>
+        <title>AUTOCARE · MAINTENANCE TASK SCHEDULES</title>
+        <subtitle>Experiment 6: Direct XML + CSS Rendering (3 Vehicle Samples)</subtitle>
+    </header>
+
+    <scheduleCard sample="1">
+        <vehicleTitle>Sample 1 — Porsche 911 Carrera (2024)</vehicleTitle>
+        <regBadge>TN-01-AC-0911</regBadge>
+        <ownerLine>Owner: Aarav Sharma · Odometer: 12,500 km · Health: 95%</ownerLine>
+        <taskList>
+            <task priority="high">
+                <taskName>Synthetic Oil &amp; Filter Change</taskName>
+                <dueDate>Due: 10 Jan 2027</dueDate>
+                <cost>Est: ₹1,500</cost>
+                <status>Upcoming</status>
+            </task>
+            <task priority="medium">
+                <taskName>Tyre Pressure &amp; Alignment Check</taskName>
+                <dueDate>Due: 30 Dec 2026</dueDate>
+                <cost>Est: ₹800</cost>
+                <status>Scheduled</status>
+            </task>
+            <task priority="low">
+                <taskName>Battery Health Diagnostic</taskName>
+                <dueDate>Done: 01 Dec 2026</dueDate>
+                <cost>Paid: ₹500</cost>
+                <status>Completed</status>
+            </task>
+        </taskList>
+    </scheduleCard>
+
+    <scheduleCard sample="2">
+        <vehicleTitle>Sample 2 — Hyundai Creta SX (2023)</vehicleTitle>
+        <regBadge>TN-09-CR-4421</regBadge>
+        <ownerLine>Owner: Aarav Sharma · Odometer: 28,400 km · Health: 86%</ownerLine>
+        <taskList>
+            <task priority="high">
+                <taskName>Front Brake Pad &amp; Fluid Inspection</taskName>
+                <dueDate>Due: 28 Dec 2026</dueDate>
+                <cost>Est: ₹1,200</cost>
+                <status>Due Soon</status>
+            </task>
+            <task priority="medium">
+                <taskName>PUC Emission Certificate Renewal</taskName>
+                <dueDate>Due: 18 Jan 2027</dueDate>
+                <cost>Est: ₹250</cost>
+                <status>Upcoming</status>
+            </task>
+            <task priority="low">
+                <taskName>AC Cabin Filter Sanitization</taskName>
+                <dueDate>Due: 05 Feb 2027</dueDate>
+                <cost>Est: ₹1,000</cost>
+                <status>Planned</status>
+            </task>
+        </taskList>
+    </scheduleCard>
+
+    <scheduleCard sample="3">
+        <vehicleTitle>Sample 3 — Royal Enfield Classic 350 (2025)</vehicleTitle>
+        <regBadge>TN-37-RE-3500</regBadge>
+        <ownerLine>Owner: Priya Nair · Odometer: 6,200 km · Health: 92%</ownerLine>
+        <taskList>
+            <task priority="medium">
+                <taskName>Drive Chain Tension &amp; Lubrication</taskName>
+                <dueDate>Due: 12 Jan 2027</dueDate>
+                <cost>Est: ₹400</cost>
+                <status>Upcoming</status>
+            </task>
+            <task priority="high">
+                <taskName>Engine Oil Top-up &amp; Spark Plug Check</taskName>
+                <dueDate>Due: 10 Feb 2027</dueDate>
+                <cost>Est: ₹1,100</cost>
+                <status>Scheduled</status>
+            </task>
+            <task priority="low">
+                <taskName>Exterior Wash &amp; Rust Protection Coat</taskName>
+                <dueDate>Due: 20 Feb 2027</dueDate>
+                <cost>Est: ₹600</cost>
+                <status>Planned</status>
+            </task>
+        </taskList>
+    </scheduleCard>
+
+    <footerNote>Styled natively with schedule.css · Open index.html or experiments.html to return to the AutoCare web app.</footerNote>
+</maintenanceSchedules>

@@ -1,0 +1,13 @@
+{
+  "name": "autocare-smart-vehicle-maintenance",
+  "version": "1.0.0",
+  "description": "Project 2: Smart Vehicle Maintenance and Reminder System (Experiments 1-15)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

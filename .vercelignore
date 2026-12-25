@@ -1,0 +1,11 @@
+autocare.db
+autocare.db-wal
+autocare.db-shm
+.git
+.env
+.env.*
+node_modules
+Dockerfile
+.dockerignore
+render.yaml
+*.log

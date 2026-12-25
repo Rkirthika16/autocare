@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare | Maintenance Expense Calculator (Expt 3)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">AUTO<span>CARE</span></a>
+</nav>
+
+<main class="page-container" style="max-width: 920px;">
+    <div class="page-header">
+        <div>
+            <p class="tagline">EXPERIMENT 3 · JS CALCULATOR (SUM &amp; PRODUCT)</p>
+            <h1>Maintenance <span>Expense Calculator</span></h1>
+            <p>Calculate total maintenance expense (Sum) and multiplied cost estimates (Product across quantity × unit price and expense factors).</p>
+        </div>
+        <button type="button" class="outline-btn btn-sm" id="loadSampleBtn">Load Sample Values</button>
+    </div>
+
+    <div class="grid-2">
+        <div class="panel">
+            <h2>1. Service Expense Inputs (₹)</h2>
+            <div class="form-group">
+                <label for="oil">Oil Change Expense (₹)</label>
+                <input type="number" id="oil" min="0" value="1500" placeholder="Enter amount">
+            </div>
+            <div class="form-group">
+                <label for="tyre">Tyre Service Expense (₹)</label>
+                <input type="number" id="tyre" min="0" value="800" placeholder="Enter amount">
+            </div>
+            <div class="form-group">
+                <label for="brake">Brake Service Expense (₹)</label>
+                <input type="number" id="brake" min="0" value="1200" placeholder="Enter amount">
+            </div>
+            <div class="form-group">
+                <label for="battery">Battery Service Expense (₹)</label>
+                <input type="number" id="battery" min="0" value="500" placeholder="Enter amount">
+            </div>
+            <div class="card-actions">
+                <button type="button" class="btn" onclick="calculateExpenses()">Calculate Sum &amp; Product</button>
+                <button type="button" class="outline-btn" onclick="resetCalculator()">Reset</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>2. Unit Cost × Visits (Product)</h2>
+            <div class="form-group">
+                <label for="unitCost">Average Service Unit Cost (₹)</label>
+                <input type="number" id="unitCost" min="0" value="1500">
+            </div>
+            <div class="form-group">
+                <label for="visitsPerYear">Service Visits Per Year</label>
+                <input type="number" id="visitsPerYear" min="0" value="4">
+            </div>
+            <div class="form-group">
+                <label for="vehiclesCount">Number of Vehicles</label>
+                <input type="number" id="vehiclesCount" min="1" value="2">
+            </div>
+            <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
+                Annual Fleet Cost = <strong>Unit Cost × Visits/Year × Vehicles</strong>
+            </p>
+            <div class="calc-result" id="result">
+                Results will appear here.
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <h3>AUTO<span>CARE</span></h3>
+    <p>Smart Vehicle Maintenance and Reminder System · Experiment 3</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script>
+function calculateExpenses() {
+    const values = [
+        Number(document.getElementById("oil").value || 0),
+        Number(document.getElementById("tyre").value || 0),
+        Number(document.getElementById("brake").value || 0),
+        Number(document.getElementById("battery").value || 0)
+    ];
+
+    if (values.some(v => v < 0)) {
+        AutoCareAPI.showToast("Expenses cannot be negative.", "error");
+        return;
+    }
+
+    // SUM operation
+    const sum = values.reduce((acc, v) => acc + v, 0);
+
+    // PRODUCT of non-zero expenses (if all zero, product = 0)
+    const nonZero = values.filter(v => v > 0);
+    const rawProduct = nonZero.length ? nonZero.reduce((acc, v) => acc * v, 1) : 0;
+
+    // Practical PRODUCT: Unit Cost * Visits * Vehicles
+    const unitCost = Math.max(0, Number(document.getElementById("unitCost").value || 0));
+    const visits = Math.max(0, Number(document.getElementById("visitsPerYear").value || 0));
+    const vehicles = Math.max(0, Number(document.getElementById("vehiclesCount").value || 0));
+    const annualFleetCost = unitCost * visits * vehicles;
+
+    const result = document.getElementById("result");
+    result.innerHTML = "";
+
+    const metrics = document.createElement("div");
+    metrics.className = "calc-metrics";
+    [
+        ["Total Expense (Sum)", AutoCareAPI.formatINR(sum)],
+        ["Annual Fleet Cost (Product)", AutoCareAPI.formatINR(annualFleetCost)],
+        ["Raw Product of Entries", rawProduct.toLocaleString("en-IN")],
+        ["Average Entered Item", AutoCareAPI.formatINR(nonZero.length ? sum / nonZero.length : 0)]
+    ].forEach(([label, value]) => {
+        const box = document.createElement("div");
+        box.className = "metric-box";
+        const l = document.createElement("div");
+        l.className = "label";
+        l.textContent = label;
+        const v = document.createElement("div");
+        v.className = "value";
+        v.style.fontSize = "19px";
+        v.textContent = value;
+        box.append(l, v);
+        metrics.appendChild(box);
+    });
+    result.appendChild(metrics);
+}
+
+function resetCalculator() {
+    ["oil", "tyre", "brake", "battery", "unitCost", "visitsPerYear", "vehiclesCount"].forEach(id => {
+        document.getElementById(id).value = "";
+    });
+    document.getElementById("result").textContent = "Cleared. Enter expenses and click Calculate.";
+}
+
+document.getElementById("loadSampleBtn").addEventListener("click", () => {
+    document.getElementById("oil").value = 1500;
+    document.getElementById("tyre").value = 800;
+    document.getElementById("brake").value = 1200;
+    document.getElementById("battery").value = 500;
+    document.getElementById("unitCost").value = 1500;
+    document.getElementById("visitsPerYear").value = 4;
+    document.getElementById("vehiclesCount").value = 2;
+    calculateExpenses();
+});
+
+document.addEventListener("DOMContentLoaded", calculateExpenses);
+</script>
+</body>
+</html>

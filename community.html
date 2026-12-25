@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare | Owner Community &amp; Security (Expt 14)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">AUTO<span>CARE</span></a>
+</nav>
+
+<main class="page-container">
+    <div class="page-header">
+        <div>
+            <p class="tagline">EXPERIMENT 14 · SOCIAL MEDIA APP + SECURITY</p>
+            <h1>Vehicle-Owner <span>Community</span></h1>
+            <p>Share maintenance tips, ask questions, like helpful advice, and comment safely with XSS protection, owner-only authorization, CSP headers, and rate limiting.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-layout">
+        <div>
+            <div class="panel" style="margin-bottom:24px;">
+                <h2>Start a Discussion</h2>
+                <form id="postForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="postTitle">Title</label>
+                            <input type="text" id="postTitle" maxlength="120" placeholder="e.g. Best tyre pressure for long highway drives?" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="postCategory">Category</label>
+                            <select id="postCategory">
+                                <option>Engine Care</option>
+                                <option>Safety Tips</option>
+                                <option>EV &amp; Battery</option>
+                                <option>Tyres &amp; Brakes</option>
+                                <option>Service Costs</option>
+                                <option>General</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="postBody">Message (HTML tags are safely escaped via textContent)</label>
+                        <textarea id="postBody" maxlength="1500" placeholder="Share your experience or ask the community..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn">Publish Post</button>
+                </form>
+            </div>
+
+            <div id="postsFeed"></div>
+        </div>
+
+        <aside class="panel sticky-card">
+            <h2>Active Security Controls</h2>
+            <ul style="list-style:none; display:grid; gap:10px; font-size:13px; color:var(--muted);">
+                <li><span class="status-pill status-ok">XSS</span> All user text rendered via <code>textContent</code> (never unsafe <code>innerHTML</code>)</li>
+                <li><span class="status-pill status-ok">CSP</span> Strict <code>Content-Security-Policy</code> &amp; <code>X-Frame-Options: DENY</code></li>
+                <li><span class="status-pill status-ok">SQLi</span> 100% parameterized SQLite prepared statements</li>
+                <li><span class="status-pill status-ok">AuthZ</span> Owner-only checks on post &amp; comment deletion</li>
+                <li><span class="status-pill status-ok">CSRF</span> HttpOnly <code>SameSite=Lax</code> cookie + JSON API</li>
+                <li><span class="status-pill status-ok">Rate</span> Sliding-window rate limiting on writes</li>
+                <li><span class="status-pill status-ok">Mod</span> Flag/report button for community moderation</li>
+            </ul>
+        </aside>
+    </div>
+</main>
+
+<footer>
+    <h3>AUTO<span>CARE</span></h3>
+    <p>Smart Vehicle Maintenance and Reminder System · Experiment 14</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script>
+function renderPosts(posts) {
+    const feed = document.getElementById("postsFeed");
+    feed.innerHTML = "";
+    if (!posts || posts.length === 0) {
+        const p = document.createElement("p");
+        p.style.color = "var(--muted)";
+        p.textContent = "No discussions yet. Start the first conversation!";
+        feed.appendChild(p);
+        return;
+    }
+
+    posts.forEach(post => {
+        const card = document.createElement("article");
+        card.className = "panel";
+        card.style.marginBottom = "18px";
+
+        const header = document.createElement("div");
+        header.style.display = "flex";
+        header.style.justifyContent = "space-between";
+        header.style.alignItems = "flex-start";
+        header.style.gap = "12px";
+        header.style.flexWrap = "wrap";
+
+        const titleWrap = document.createElement("div");
+        const cat = document.createElement("span");
+        cat.className = "status-pill status-info";
+        cat.textContent = post.category;
+        const h3 = document.createElement("h3");
+        h3.style.marginTop = "8px";
+        h3.style.fontSize = "20px";
+        h3.textContent = post.title;
+        const author = document.createElement("p");
+        author.style.fontSize = "12px";
+        author.style.color = "var(--muted)";
+        author.style.marginTop = "4px";
+        author.textContent = `By ${post.author_name}${post.author_verified ? " ✓" : ""} · ${post.created_at}`;
+        titleWrap.append(cat, h3, author);
+        header.appendChild(titleWrap);
+
+        if (post.can_delete) {
+            const del = document.createElement("button");
+            del.className = "btn-danger";
+            del.textContent = "Delete";
+            del.onclick = async () => {
+                try {
+                    await AutoCareAPI.del(`/api/posts/${post.id}`);
+                    AutoCareAPI.showToast("Post deleted.", "info");
+                    loadPosts();
+                } catch (err) {
+                    AutoCareAPI.showToast(err.message, "error");
+                }
+            };
+            header.appendChild(del);
+        }
+
+        const body = document.createElement("p");
+        body.style.margin = "14px 0";
+        body.style.whiteSpace = "pre-wrap";
+        body.style.color = "#e5eef8";
+        body.textContent = post.body;
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+        const likeBtn = document.createElement("button");
+        likeBtn.className = post.liked_by_me ? "btn btn-sm" : "outline-btn btn-sm";
+        likeBtn.textContent = `♥ Like (${post.likes_count})`;
+        likeBtn.onclick = async () => {
+            try {
+                await AutoCareAPI.post(`/api/posts/${post.id}/like`, {});
+                loadPosts();
+            } catch (err) {
+                AutoCareAPI.showToast(err.message, err.status === 401 ? "warn" : "error");
+            }
+        };
+        const reportBtn = document.createElement("button");
+        reportBtn.className = "outline-btn btn-sm";
+        reportBtn.textContent = `⚑ Report${post.reports_count ? ` (${post.reports_count})` : ""}`;
+        reportBtn.onclick = async () => {
+            try {
+                const res = await AutoCareAPI.post(`/api/posts/${post.id}/report`, {});
+                AutoCareAPI.showToast(res.message, "info");
+                loadPosts();
+            } catch (err) {
+                AutoCareAPI.showToast(err.message, err.status === 401 ? "warn" : "error");
+            }
+        };
+        actions.append(likeBtn, reportBtn);
+
+        const commentSection = document.createElement("div");
+        commentSection.style.marginTop = "16px";
+        commentSection.style.paddingTop = "14px";
+        commentSection.style.borderTop = "1px solid #1f3448";
+
+        (post.comments || []).forEach(c => {
+            const cRow = document.createElement("div");
+            cRow.style.padding = "10px 12px";
+            cRow.style.background = "var(--bg-elevated)";
+            cRow.style.borderRadius = "10px";
+            cRow.style.marginBottom = "8px";
+            cRow.style.display = "flex";
+            cRow.style.justifyContent = "space-between";
+            cRow.style.gap = "10px";
+
+            const cText = document.createElement("div");
+            const cAuthor = document.createElement("strong");
+            cAuthor.style.fontSize = "12px";
+            cAuthor.style.color = "var(--accent)";
+            cAuthor.textContent = `${c.author_name}${c.author_verified ? " ✓" : ""}: `;
+            const cBody = document.createElement("span");
+            cBody.style.fontSize = "13px";
+            cBody.style.color = "#dbe6f2";
+            cBody.textContent = c.body;
+            cText.append(cAuthor, cBody);
+            cRow.appendChild(cText);
+
+            if (c.can_delete) {
+                const cd = document.createElement("button");
+                cd.className = "outline-btn btn-sm";
+                cd.style.padding = "2px 8px";
+                cd.textContent = "×";
+                cd.onclick = async () => {
+                    try {
+                        await AutoCareAPI.del(`/api/comments/${c.id}`);
+                        loadPosts();
+                    } catch (err) {
+                        AutoCareAPI.showToast(err.message, "error");
+                    }
+                };
+                cRow.appendChild(cd);
+            }
+            commentSection.appendChild(cRow);
+        });
+
+        const cForm = document.createElement("form");
+        cForm.style.display = "flex";
+        cForm.style.gap = "8px";
+        cForm.style.marginTop = "10px";
+        const cInput = document.createElement("input");
+        cInput.type = "text";
+        cInput.maxLength = 600;
+        cInput.placeholder = "Write a helpful reply...";
+        cInput.required = true;
+        const cBtn = document.createElement("button");
+        cBtn.type = "submit";
+        cBtn.className = "outline-btn btn-sm";
+        cBtn.textContent = "Reply";
+        cForm.append(cInput, cBtn);
+        cForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            try {
+                await AutoCareAPI.post(`/api/posts/${post.id}/comments`, { body: cInput.value.trim() });
+                cInput.value = "";
+                loadPosts();
+            } catch (err) {
+                AutoCareAPI.showToast(err.message, err.status === 401 ? "warn" : "error");
+            }
+        });
+        commentSection.appendChild(cForm);
+
+        card.append(header, body, actions, commentSection);
+        feed.appendChild(card);
+    });
+}
+
+async function loadPosts() {
+    if (AutoCareAPI.isFileProtocol()) return;
+    try {
+        const res = await AutoCareAPI.get("/api/posts");
+        renderPosts(res.posts || []);
+    } catch (err) {
+        AutoCareAPI.showToast(err.message, "error");
+    }
+}
+
+document.getElementById("postForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+        await AutoCareAPI.post("/api/posts", {
+            title: document.getElementById("postTitle").value.trim(),
+            category: document.getElementById("postCategory").value,
+            body: document.getElementById("postBody").value.trim()
+        });
+        document.getElementById("postForm").reset();
+        AutoCareAPI.showToast("Discussion published!", "success");
+        loadPosts();
+    } catch (err) {
+        AutoCareAPI.showToast(err.message, err.status === 401 ? "warn" : "error");
+    }
+});
+
+document.addEventListener("DOMContentLoaded", loadPosts);
+</script>
+</body>
+</html>

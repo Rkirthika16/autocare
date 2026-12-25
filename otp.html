@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare | OTP Manager (Expt 11)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">AUTO<span>CARE</span></a>
+</nav>
+
+<main class="page-container" style="max-width: 780px;">
+    <div class="page-header">
+        <div>
+            <p class="tagline">EXPERIMENT 11 · OTP MANAGER</p>
+            <h1>OTP <span>Verification</span></h1>
+            <p>Generates a cryptographically random 6-digit OTP using <code>crypto.randomInt</code>, stores only its SHA-256 hash in SQLite, enforces a 5-minute TTL, 3-attempt limit, and 30-second resend cooldown.</p>
+        </div>
+        <span id="verifyStatusPill" class="status-pill status-info">Checking status...</span>
+    </div>
+
+    <div class="grid-2">
+        <div class="panel">
+            <h2>1. Request OTP</h2>
+            <div class="form-group">
+                <label for="channel">Delivery Channel</label>
+                <select id="channel">
+                    <option value="email">Email OTP</option>
+                    <option value="sms">SMS Mobile OTP</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="target" id="targetLabel">Email Address</label>
+                <input type="text" id="target" placeholder="demo@autocare.local">
+            </div>
+            <button type="button" class="btn" id="sendOtpBtn" style="width:100%;">Generate &amp; Send OTP</button>
+
+            <div id="demoPreview" class="demo-credentials" style="display:none; margin-top:18px;">
+                <strong>Simulated Lab Delivery (no external SMS/SMTP):</strong><br>
+                Your OTP Code: <span id="demoOtpCode" style="font-size:24px; font-weight:800; letter-spacing:4px; color:var(--accent);"></span><br>
+                <small id="timerText" style="color:var(--muted);"></small>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>2. Verify OTP</h2>
+            <div class="form-group">
+                <label for="otpInput">Enter 6-Digit OTP</label>
+                <input type="text" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000" style="font-size:24px; letter-spacing:8px; text-align:center;">
+            </div>
+            <button type="button" class="btn" id="verifyOtpBtn" style="width:100%;">Verify Code</button>
+            <div id="verifyMessage" style="margin-top:16px; font-size:14px; text-align:center;"></div>
+        </div>
+    </div>
+
+    <div class="panel" style="margin-top:24px;">
+        <h2>Security Properties Implemented</h2>
+        <ul style="list-style:none; display:grid; gap:8px; color:var(--muted); font-size:14px;">
+            <li>✓ CSPRNG 6-digit codes via Node.js <code>crypto.randomInt(100000, 1000000)</code></li>
+            <li>✓ SHA-256 hash stored at rest — plaintext OTP is never persisted in SQLite</li>
+            <li>✓ Constant-time verification with <code>crypto.timingSafeEqual</code></li>
+            <li>✓ 5-minute expiration window &amp; max 3 failed attempts before invalidation</li>
+            <li>✓ 30-second cooldown between resend requests per target</li>
+        </ul>
+    </div>
+</main>
+
+<footer>
+    <h3>AUTO<span>CARE</span></h3>
+    <p>Smart Vehicle Maintenance and Reminder System · Experiment 11</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script>
+let countdownTimer = null;
+let cooldownTimer = null;
+let activeTarget = "";
+
+document.getElementById("channel").addEventListener("change", (e) => {
+    const isSms = e.target.value === "sms";
+    document.getElementById("targetLabel").textContent = isSms ? "10-Digit Mobile Number" : "Email Address";
+    document.getElementById("target").placeholder = isSms ? "9876543210" : "demo@autocare.local";
+});
+
+function startCountdown(seconds) {
+    if (countdownTimer) clearInterval(countdownTimer);
+    let left = seconds;
+    const el = document.getElementById("timerText");
+    const tick = () => {
+        const m = Math.floor(left / 60);
+        const s = String(left % 60).padStart(2, "0");
+        el.textContent = left > 0 ? `Expires in ${m}:${s}` : "OTP expired. Request a new code.";
+        if (left <= 0) clearInterval(countdownTimer);
+        left -= 1;
+    };
+    tick();
+    countdownTimer = setInterval(tick, 1000);
+}
+
+function startCooldown(seconds) {
+    if (cooldownTimer) clearInterval(cooldownTimer);
+    const btn = document.getElementById("sendOtpBtn");
+    let left = seconds;
+    btn.disabled = true;
+    const tick = () => {
+        if (left <= 0) {
+            btn.disabled = false;
+            btn.textContent = "Resend OTP";
+            clearInterval(cooldownTimer);
+            return;
+        }
+        btn.textContent = `Resend available in ${left}s`;
+        left -= 1;
+    };
+    tick();
+    cooldownTimer = setInterval(tick, 1000);
+}
+
+document.getElementById("sendOtpBtn").addEventListener("click", async () => {
+    const channel = document.getElementById("channel").value;
+    const target = document.getElementById("target").value.trim();
+    const msg = document.getElementById("verifyMessage");
+    msg.textContent = "";
+    try {
+        const res = await AutoCareAPI.post("/api/otp/send", { channel, target });
+        activeTarget = res.target;
+        document.getElementById("demoPreview").style.display = "block";
+        document.getElementById("demoOtpCode").textContent = res.demoOtp;
+        startCountdown(res.expiresInSeconds || 300);
+        startCooldown(30);
+        AutoCareAPI.showToast("OTP generated successfully!", "success");
+    } catch (err) {
+        AutoCareAPI.showToast(err.message, "error");
+    }
+});
+
+document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
+    const code = document.getElementById("otpInput").value.trim();
+    const target = activeTarget || document.getElementById("target").value.trim();
+    const msg = document.getElementById("verifyMessage");
+    try {
+        const res = await AutoCareAPI.post("/api/otp/verify", { target, code });
+        msg.style.color = "#86efac";
+        msg.textContent = `✓ ${res.message}`;
+        document.getElementById("verifyStatusPill").className = "status-pill status-ok";
+        document.getElementById("verifyStatusPill").textContent = "✓ Verified";
+        AutoCareAPI.notifyAuthUpdated(null);
+        AutoCareAPI.showToast("Account verified via OTP!", "success");
+    } catch (err) {
+        msg.style.color = "#fca5a5";
+        msg.textContent = err.message;
+        AutoCareAPI.showToast(err.message, "error");
+    }
+});
+
+document.addEventListener("DOMContentLoaded", async () => {
+    if (AutoCareAPI.isFileProtocol()) return;
+    try {
+        const st = await AutoCareAPI.get("/api/otp/status");
+        const pill = document.getElementById("verifyStatusPill");
+        if (st.authenticated && st.email) {
+            document.getElementById("target").value = st.email;
+        }
+        if (st.isVerified) {
+            pill.className = "status-pill status-ok";
+            pill.textContent = "✓ Account Verified";
+        } else {
+            pill.className = "status-pill status-warn";
+            pill.textContent = st.authenticated ? "Verification Pending" : "Guest OTP Demo";
+        }
+    } catch {}
+});
+</script>
+</body>
+</html>

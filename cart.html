@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare | Maintenance Cart &amp; Payment (Expt 9)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">AUTO<span>CARE</span></a>
+</nav>
+
+<main class="page-container">
+    <div class="page-header">
+        <div>
+            <p class="tagline">EXPERIMENT 9 · SHOPPING CART &amp; PAYMENT</p>
+            <h1>Maintenance <span>Cart &amp; Checkout</span></h1>
+            <p>Select maintenance plans, adjust quantities, apply promo codes (<code>AUTOCARE10</code>, <code>SMARTCARE15</code>, <code>FIRST200</code>), and complete simulated payment.</p>
+        </div>
+        <a href="catalogue.html" class="outline-btn btn-sm">+ Add More Services</a>
+    </div>
+
+    <div id="authGate" class="panel" style="display:none; margin-bottom:24px;">
+        <h2>Sign In to Manage Your Cart</h2>
+        <p style="color:var(--muted); margin-bottom:14px;">Your shopping cart and order receipts are securely stored per user account in SQLite.</p>
+        <a href="login.html?next=cart.html" class="btn">Sign In →</a>
+    </div>
+
+    <div class="dashboard-layout" id="cartWorkspace">
+        <div>
+            <div class="panel" style="margin-bottom:24px;">
+                <h2>Selected Maintenance Services</h2>
+                <div id="cartItemsList"></div>
+                <div id="emptyCartMsg" style="display:none; color:var(--muted); padding:20px 0;">
+                    Your cart is empty. Browse the <a href="catalogue.html">Maintenance Catalogue</a> to add services.
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Previous Orders &amp; Receipts</h2>
+                <div id="ordersList" style="color:var(--muted); font-size:14px;">No orders yet.</div>
+            </div>
+        </div>
+
+        <div class="panel sticky-card">
+            <h2>Payment Summary</h2>
+            <div class="form-group">
+                <label for="vehicleSelect">Assign to Vehicle (Optional)</label>
+                <select id="vehicleSelect"><option value="">— No specific vehicle —</option></select>
+            </div>
+            <div class="form-group">
+                <label for="couponInput">Promo Code</label>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="couponInput" placeholder="AUTOCARE10">
+                    <button type="button" class="outline-btn btn-sm" id="applyCouponBtn">Apply</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="paymentMethod">Payment Method</label>
+                <select id="paymentMethod">
+                    <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+                    <option value="Card">Credit / Debit Card</option>
+                    <option value="Net Banking">Net Banking</option>
+                    <option value="Cash at Service Center">Cash at Service Center</option>
+                </select>
+            </div>
+
+            <div class="detail-row"><p>Subtotal</p><strong id="sumSubtotal">₹0</strong></div>
+            <div class="detail-row"><p>Discount</p><strong id="sumDiscount" style="color:#86efac;">-₹0</strong></div>
+            <div class="detail-row"><p>GST (18%)</p><strong id="sumGst">₹0</strong></div>
+            <div class="detail-row" style="font-size:18px;">
+                <p style="color:#fff; font-weight:700;">Total Payable</p>
+                <strong id="sumTotal" style="color:var(--accent);">₹0</strong>
+            </div>
+
+            <button type="button" id="checkoutBtn" class="btn" style="width:100%; margin-top:16px;">Complete Simulated Payment</button>
+            <p style="font-size:12px; color:var(--muted); margin-top:10px; text-align:center;">
+                Demo checkout only — no real card or bank transaction is processed.
+            </p>
+        </div>
+    </div>
+
+    <div id="receiptPanel" class="panel-alt" style="display:none; margin-top:26px; border-color:var(--ok);">
+        <h2>✓ Booking Receipt Confirmed</h2>
+        <div id="receiptContent"></div>
+    </div>
+</main>
+
+<footer>
+    <h3>AUTO<span>CARE</span></h3>
+    <p>Smart Vehicle Maintenance and Reminder System · Experiment 9</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script>
+const COUPONS = { AUTOCARE10: 0.1, SMARTCARE15: 0.15, FIRST200: 200 };
+let currentCart = { items: [], subtotal: 0, gst: 0, total: 0 };
+let appliedCoupon = "";
+
+function updateTotals() {
+    const subtotal = Number(currentCart.subtotal || 0);
+    let discount = 0;
+    if (appliedCoupon && COUPONS[appliedCoupon]) {
+        const rule = COUPONS[appliedCoupon];
+        discount = rule < 1 ? Math.round(subtotal * rule * 100) / 100 : Math.min(subtotal, rule);
+    }
+    const taxable = Math.max(0, subtotal - discount);
+    const gst = Math.round(taxable * 0.18 * 100) / 100;
+    const total = Math.round((taxable + gst) * 100) / 100;
+
+    document.getElementById("sumSubtotal").textContent = AutoCareAPI.formatINR(subtotal);
+    document.getElementById("sumDiscount").textContent = `-${AutoCareAPI.formatINR(discount)}`;
+    document.getElementById("sumGst").textContent = AutoCareAPI.formatINR(gst);
+    document.getElementById("sumTotal").textContent = AutoCareAPI.formatINR(total);
+    document.getElementById("checkoutBtn").disabled = currentCart.items.length === 0;
+}
+
+function renderCart(cart) {
+    currentCart = cart;
+    AutoCareAPI.notifyCartUpdated(cart);
+    const list = document.getElementById("cartItemsList");
+    const empty = document.getElementById("emptyCartMsg");
+    list.innerHTML = "";
+
+    if (!cart.items || cart.items.length === 0) {
+        empty.style.display = "block";
+        updateTotals();
+        return;
+    }
+    empty.style.display = "none";
+
+    cart.items.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "todo-item";
+
+        const info = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "todo-title";
+        title.textContent = `${item.icon} ${item.name}`;
+        const meta = document.createElement("div");
+        meta.className = "todo-meta";
+        meta.textContent = `${item.category} · ${AutoCareAPI.formatINR(item.price)} each · ${item.duration_mins} min`;
+        info.append(title, meta);
+
+        const controls = document.createElement("div");
+        controls.style.display = "flex";
+        controls.style.alignItems = "center";
+        controls.style.gap = "8px";
+        controls.style.flexWrap = "wrap";
+
+        const minus = document.createElement("button");
+        minus.className = "outline-btn btn-sm";
+        minus.textContent = "−";
+        minus.onclick = () => updateQty(item.service_slug, item.quantity - 1);
+
+        const qty = document.createElement("strong");
+        qty.style.minWidth = "22px";
+        qty.style.textAlign = "center";
+        qty.textContent = String(item.quantity);
+
+        const plus = document.createElement("button");
+        plus.className = "outline-btn btn-sm";
+        plus.textContent = "+";
+        plus.onclick = () => updateQty(item.service_slug, item.quantity + 1);
+
+        const line = document.createElement("strong");
+        line.style.color = "var(--accent)";
+        line.style.minWidth = "78px";
+        line.style.textAlign = "right";
+        line.textContent = AutoCareAPI.formatINR(item.line_total);
+
+        const del = document.createElement("button");
+        del.className = "btn-danger";
+        del.textContent = "Remove";
+        del.onclick = () => removeItem(item.service_slug);
+
+        controls.append(minus, qty, plus, line, del);
+        row.append(info, controls);
+        list.appendChild(row);
+    });
+
+    updateTotals();
+}
+
+async function updateQty(slug, qty) {
+    try {
+        const cart = await AutoCareAPI.patch(`/api/cart/${encodeURIComponent(slug)}`, { quantity: qty });
+        renderCart(cart);
+    } catch (err) {
+        AutoCareAPI.showToast(err.message, "error");
+    }
+}
+
+async function removeItem(slug) {
+    try {
+        const cart = await AutoCareAPI.del(`/api/cart/${encodeURIComponent(slug)}`);
+        renderCart(cart);
+        AutoCareAPI.showToast("Item removed.", "info");
+    } catch (err) {
+        AutoCareAPI.showToast(err.message, "error");
+    }
+}
+
+function renderOrders(orders) {
+    const wrap = document.getElementById("ordersList");
+    wrap.innerHTML = "";
+    if (!orders || !orders.length) {
+        wrap.textContent = "No maintenance orders placed yet.";
+        return;
+    }
+    orders.forEach(o => {
+        const card = document.createElement("div");
+        card.className = "todo-item";
+        const left = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "todo-title";
+        title.textContent = `Order ${o.order_code} · ${AutoCareAPI.formatINR(o.total)}`;
+        const meta = document.createElement("div");
+        meta.className = "todo-meta";
+        const names = (o.items || []).map(i => `${i.name} ×${i.quantity}`).join(", ");
+        meta.textContent = `${o.payment_method} · ${o.payment_status} · ${names}`;
+        left.append(title, meta);
+        const pill = document.createElement("span");
+        pill.className = "status-pill status-ok";
+        pill.textContent = "Booked";
+        card.append(left, pill);
+        wrap.appendChild(card);
+    });
+}
+
+document.getElementById("applyCouponBtn").addEventListener("click", () => {
+    const code = document.getElementById("couponInput").value.trim().toUpperCase();
+    if (!code) {
+        appliedCoupon = "";
+        updateTotals();
+        return;
+    }
+    if (!COUPONS[code]) {
+        AutoCareAPI.showToast("Invalid coupon. Try AUTOCARE10, SMARTCARE15, or FIRST200.", "warn");
+        return;
+    }
+    appliedCoupon = code;
+    updateTotals();
+    AutoCareAPI.showToast(`Coupon ${code} applied!`, "success");
+});
+
+document.getElementById("checkoutBtn").addEventListener("click", async () => {
+    try {
+        const res = await AutoCareAPI.post("/api/orders/checkout", {
+            coupon_code: appliedCoupon,
+            payment_method: document.getElementById("paymentMethod").value,
+            vehicle_id: document.getElementById("vehicleSelect").value || null
+        });
+        const o = res.order;
+        const receiptPanel = document.getElementById("receiptPanel");
+        const content = document.getElementById("receiptContent");
+        receiptPanel.style.display = "block";
+        content.innerHTML = "";
+        [
+            `Order Code: ${o.order_code}`,
+            `Payment Method: ${o.payment_method} (${o.payment_status})`,
+            `Subtotal: ${AutoCareAPI.formatINR(o.subtotal)} · Discount: -${AutoCareAPI.formatINR(o.discount)} · GST: ${AutoCareAPI.formatINR(o.gst)}`,
+            `Grand Total Paid: ${AutoCareAPI.formatINR(o.total)}`,
+            `Booked Items: ${(o.items || []).map(i => `${i.name} ×${i.quantity}`).join(", ")}`
+        ].forEach(line => {
+            const p = document.createElement("p");
+            p.style.marginTop = "8px";
+            p.textContent = line;
+            content.appendChild(p);
+        });
+        appliedCoupon = "";
+        document.getElementById("couponInput").value = "";
+        AutoCareAPI.showToast("Maintenance plan booked successfully!", "success");
+        loadCartPage();
+    } catch (err) {
+        AutoCareAPI.showToast(err.message, "error");
+    }
+});
+
+async function loadCartPage() {
+    if (AutoCareAPI.isFileProtocol()) return;
+    try {
+        const me = await AutoCareAPI.get("/api/auth/me");
+        if (!me.authenticated) {
+            document.getElementById("authGate").style.display = "block";
+            document.getElementById("cartWorkspace").style.opacity = "0.55";
+            return;
+        }
+        document.getElementById("authGate").style.display = "none";
+        document.getElementById("cartWorkspace").style.opacity = "1";
+        const [cart, orders, veh] = await Promise.all([
+            AutoCareAPI.get("/api/cart"),
+            AutoCareAPI.get("/api/orders"),
+            AutoCareAPI.get("/api/vehicles")
+        ]);
+        renderCart(cart);
+        renderOrders(orders.orders || []);
+        const sel = document.getElementById("vehicleSelect");
+        sel.innerHTML = '<option value="">— No specific vehicle —</option>';
+        (veh.vehicles || []).forEach(v => {
+            const opt = document.createElement("option");
+            opt.value = String(v.id);
+            opt.textContent = `${v.brand} ${v.model} (${v.reg_number})`;
+            sel.appendChild(opt);
+        });
+    } catch (err) {
+        AutoCareAPI.showToast(err.message, "error");
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadCartPage);
+</script>
+</body>
+</html>

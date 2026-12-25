@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare | Maintenance Catalogue (Expt 2)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">AUTO<span>CARE</span></a>
+</nav>
+
+<main class="page-container">
+    <div class="page-header">
+        <div>
+            <p class="tagline">EXPERIMENT 2 · MAINTENANCE CATALOGUE</p>
+            <h1>Maintenance <span>Catalogue</span></h1>
+            <p>Browse all 9 vehicle maintenance services, inspect details, filter by category, or add directly to your cart.</p>
+        </div>
+        <a href="cart.html" class="btn">View Cart &amp; Checkout →</a>
+    </div>
+
+    <div class="panel" style="margin-bottom: 24px;">
+        <div class="form-grid" style="align-items: center;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="searchInput">Search Services</label>
+                <input type="text" id="searchInput" placeholder="Search oil, brake, AC, alignment...">
+            </div>
+            <div>
+                <div class="chip-row" id="categoryChips" style="margin-bottom: 0; margin-top: 22px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="catalogueGrid" class="feature-grid"></div>
+</main>
+
+<footer>
+    <h3>AUTO<span>CARE</span></h3>
+    <p>Smart Vehicle Maintenance and Reminder System</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script>
+const FALLBACK_SERVICES = [
+    { slug: "oil", name: "Oil Change", category: "Engine", icon: "🛢️", description: "Full synthetic engine oil replacement, filter inspection, and lubrication check.", price: 1500, duration_mins: 45, interval_km: 10000 },
+    { slug: "tyre", name: "Tyre Service", category: "Wheels", icon: "🛞", description: "Tyre pressure balancing, tread depth inspection, rotation, and wheel alignment check.", price: 800, duration_mins: 40, interval_km: 8000 },
+    { slug: "brake", name: "Brake Inspection", category: "Safety", icon: "🛑", description: "Complete braking system diagnostics covering pads, rotors, calipers, and brake fluid.", price: 1200, duration_mins: 60, interval_km: 15000 },
+    { slug: "battery", name: "Battery Service", category: "Electrical", icon: "🔋", description: "Battery health load test, alternator charging check, and terminal corrosion cleaning.", price: 500, duration_mins: 25, interval_km: 20000 },
+    { slug: "engine", name: "Engine Service", category: "Engine", icon: "⚙️", description: "OBD-II engine diagnostics, spark plug check, coolant top-up, and performance tuning.", price: 2500, duration_mins: 120, interval_km: 20000 },
+    { slug: "full", name: "Full Car Service", category: "Complete Care", icon: "🚘", description: "Comprehensive 40-point vehicle maintenance covering engine, brakes, tyres, fluids, and safety.", price: 4000, duration_mins: 180, interval_km: 15000 },
+    { slug: "ac", name: "AC Service", category: "Comfort", icon: "❄️", description: "Air conditioning cooling efficiency test, cabin filter replacement, and vent sanitization.", price: 1000, duration_mins: 50, interval_km: 12000 },
+    { slug: "wash", name: "Car Washing", category: "Detailing", icon: "✨", description: "Foam exterior wash, underbody rinse, interior vacuuming, and dashboard conditioning.", price: 600, duration_mins: 45, interval_km: 2000 },
+    { slug: "inspection", name: "General Inspection", category: "Safety", icon: "🔍", description: "Multi-point health assessment for lights, wipers, horn, steering, fluids, and road safety.", price: 700, duration_mins: 35, interval_km: 10000 }
+];
+
+let allServices = FALLBACK_SERVICES.slice();
+let activeCategory = "All";
+
+function renderChips() {
+    const categories = ["All", ...new Set(allServices.map(s => s.category))];
+    const row = document.getElementById("categoryChips");
+    row.innerHTML = "";
+    categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (cat === activeCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+            activeCategory = cat;
+            renderChips();
+            renderServices();
+        };
+        row.appendChild(btn);
+    });
+}
+
+function renderServices() {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const grid = document.getElementById("catalogueGrid");
+    const filtered = allServices.filter(s => {
+        const catOk = activeCategory === "All" || s.category === activeCategory;
+        const qOk = !q || s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q) || s.category.toLowerCase().includes(q);
+        return catOk && qOk;
+    });
+
+    grid.innerHTML = "";
+    if (filtered.length === 0) {
+        const empty = document.createElement("p");
+        empty.style.color = "var(--muted)";
+        empty.textContent = "No maintenance services match your filter.";
+        grid.appendChild(empty);
+        return;
+    }
+
+    filtered.forEach(s => {
+        const card = document.createElement("div");
+        card.className = "feature-card";
+
+        const top = document.createElement("div");
+        top.style.display = "flex";
+        top.style.justifyContent = "space-between";
+        top.style.alignItems = "center";
+        const icon = document.createElement("div");
+        icon.className = "feature-icon";
+        icon.textContent = s.icon;
+        const cat = document.createElement("span");
+        cat.className = "status-pill status-info";
+        cat.textContent = s.category;
+        top.append(icon, cat);
+
+        const title = document.createElement("h3");
+        title.textContent = s.name;
+
+        const desc = document.createElement("p");
+        desc.textContent = s.description;
+
+        const meta = document.createElement("div");
+        meta.style.fontSize = "12px";
+        meta.style.color = "var(--muted)";
+        meta.textContent = `Est. ${s.duration_mins} mins · Every ${s.interval_km.toLocaleString("en-IN")} km`;
+
+        const price = document.createElement("div");
+        price.className = "price-tag";
+        price.textContent = AutoCareAPI.formatINR(s.price);
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const details = document.createElement("a");
+        details.className = "outline-btn btn-sm";
+        details.href = `service_details.html?service=${encodeURIComponent(s.slug)}`;
+        details.textContent = "View Details";
+
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "btn btn-sm";
+        addBtn.textContent = "+ Add to Cart";
+        addBtn.onclick = async () => {
+            try {
+                const cart = await AutoCareAPI.post("/api/cart", { service_slug: s.slug, quantity: 1 });
+                AutoCareAPI.notifyCartUpdated(cart);
+                AutoCareAPI.showToast(`${s.name} added to cart!`, "success");
+            } catch (err) {
+                if (err.status === 401) {
+                    AutoCareAPI.showToast("Please log in first to add services to cart.", "warn");
+                    setTimeout(() => { window.location.href = "login.html?next=catalogue.html"; }, 900);
+                } else {
+                    AutoCareAPI.showToast(err.message, "error");
+                }
+            }
+        };
+
+        actions.append(details, addBtn);
+        card.append(top, title, desc, meta, price, actions);
+        grid.appendChild(card);
+    });
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+    document.getElementById("searchInput").addEventListener("input", renderServices);
+    renderChips();
+    renderServices();
+    if (!AutoCareAPI.isFileProtocol()) {
+        try {
+            const data = await AutoCareAPI.get("/api/services");
+            if (Array.isArray(data.services) && data.services.length > 0) {
+                allServices = data.services;
+                renderChips();
+                renderServices();
+            }
+        } catch {
+            // Keep static fallback catalog
+        }
+    }
+});
+</script>
+</body>
+</html>

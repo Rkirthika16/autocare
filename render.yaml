@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: autocare-maintenance-system
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTOCARE_SESSION_SECRET
+        generateValue: true
+      # To persist SQLite across redeploys on a paid Render plan, attach a Disk
+      # mounted at /var/data and uncomment:
+      # - key: AUTOCARE_DB_PATH
+      #   value: /var/data/autocare.db

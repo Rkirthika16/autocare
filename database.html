@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare | Database Management (Expt 13)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">AUTO<span>CARE</span></a>
+</nav>
+
+<main class="page-container">
+    <div class="page-header">
+        <div>
+            <p class="tagline">EXPERIMENT 13 · DATABASE MANAGEMENT (SQLITE)</p>
+            <h1>Vehicle &amp; <span>Maintenance Database</span></h1>
+            <p id="dbSubtitle">Inspect live SQLite tables, record new service history entries, and export your personal records as JSON or XML.</p>
+        </div>
+        <div class="card-actions">
+            <button type="button" class="outline-btn btn-sm" id="exportJsonBtn">Export My Data (JSON)</button>
+            <a href="/api/xml/records" class="outline-btn btn-sm">Export XML</a>
+        </div>
+    </div>
+
+    <div id="tableCards" class="grid-4" style="margin-bottom:26px;"></div>
+
+    <div class="grid-2" style="align-items:start;">
+        <div class="panel">
+            <h2>Log Completed Maintenance</h2>
+            <form id="logForm">
+                <div class="form-group">
+                    <label for="logVehicle">Vehicle</label>
+                    <select id="logVehicle" required></select>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="logService">Service Performed</label>
+                        <input type="text" id="logService" placeholder="e.g. Oil Change" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="logDate">Service Date</label>
+                        <input type="date" id="logDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="logOdo">Odometer (km)</label>
+                        <input type="number" id="logOdo" min="0" value="15000">
+                    </div>
+                    <div class="form-group">
+                        <label for="logCost">Cost (₹)</label>
+                        <input type="number" id="logCost" min="0" value="1500">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="logCenter">Service Center</label>
+                    <input type="text" id="logCenter" value="AutoCare Authorized Center">
+                </div>
+                <div class="form-group">
+                    <label for="logNotes">Notes</label>
+                    <textarea id="logNotes" placeholder="Parts replaced, technician notes..."></textarea>
+                </div>
+                <button type="submit" class="btn">Insert Maintenance Record</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h2>Maintenance History Table</h2>
+            <div class="table-wrap">
+                <table class="ac-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Vehicle</th>
+                            <th>Service</th>
+                            <th>Cost</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <h3>AUTO<span>CARE</span></h3>
+    <p>Smart Vehicle Maintenance and Reminder System · Experiment 13</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script>
+document.getElementById("logDate").value = new Date().toISOString().slice(0, 10);
+
+async function loadDb() {
+    if (AutoCareAPI.isFileProtocol()) return;
+    try {
+        const [overview, vehRes, logsRes] = await Promise.all([
+            AutoCareAPI.get("/api/db/overview"),
+            AutoCareAPI.get("/api/vehicles"),
+            AutoCareAPI.get("/api/maintenance-logs")
+        ]);
+        document.getElementById("dbSubtitle").textContent = `Engine: ${overview.engine} · File: ${overview.file}`;
+
+        const cards = document.getElementById("tableCards");
+        cards.innerHTML = "";
+        (overview.tables || []).forEach(t => {
+            const box = document.createElement("div");
+            box.className = "metric-box";
+            const l = document.createElement("div");
+            l.className = "label";
+            l.textContent = t.table;
+            const v = document.createElement("div");
+            v.className = "value";
+            v.textContent = `${t.rows} rows`;
+            box.append(l, v);
+            cards.appendChild(box);
+        });
+
+        const sel = document.getElementById("logVehicle");
+        sel.innerHTML = "";
+        (vehRes.vehicles || []).forEach(v => {
+            const opt = document.createElement("option");
+            opt.value = String(v.id);
+            opt.textContent = `${v.brand} ${v.model} (${v.reg_number})`;
+            sel.appendChild(opt);
+        });
+
+        const tbody = document.getElementById("historyBody");
+        tbody.innerHTML = "";
+        (logsRes.logs || []).forEach(l => {
+            const tr = document.createElement("tr");
+            [l.service_date, l.vehicle_name || "-", l.service_name, AutoCareAPI.formatINR(l.cost)].forEach(val => {
+                const td = document.createElement("td");
+                td.textContent = val;
+                tr.appendChild(td);
+            });
+            const tdAct = document.createElement("td");
+            const del = document.createElement("button");
+            del.className = "btn-danger";
+            del.textContent = "Delete";
+            del.onclick = async () => {
+                try {
+                    await AutoCareAPI.del(`/api/maintenance-logs/${l.id}`);
+                    AutoCareAPI.showToast("Record deleted.", "info");
+                    loadDb();
+                } catch (err) {
+                    AutoCareAPI.showToast(err.message, "error");
+                }
+            };
+            tdAct.appendChild(del);
+            tr.appendChild(tdAct);
+            tbody.appendChild(tr);
+        });
+    } catch (err) {
+        AutoCareAPI.showToast(err.message, "error");
+    }
+}
+
+document.getElementById("logForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+        await AutoCareAPI.post("/api/maintenance-logs", {
+            vehicle_id: Number(document.getElementById("logVehicle").value),
+            service_name: document.getElementById("logService").value.trim(),
+            service_date: document.getElementById("logDate").value,
+            odometer_km: Number(document.getElementById("logOdo").value || 0),
+            cost: Number(document.getElementById("logCost").value || 0),
+            service_center: document.getElementById("logCenter").value.trim(),
+            notes: document.getElementById("logNotes").value.trim()
+        });
+        AutoCareAPI.showToast("Maintenance history inserted into SQLite!", "success");
+        document.getElementById("logService").value = "";
+        document.getElementById("logNotes").value = "";
+        loadDb();
+    } catch (err) {
+        AutoCareAPI.showToast(err.message, err.status === 401 ? "warn" : "error");
+    }
+});
+
+document.getElementById("exportJsonBtn").addEventListener("click", async () => {
+    try {
+        const data = await AutoCareAPI.get("/api/db/export");
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "autocare-export.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        AutoCareAPI.showToast("JSON export downloaded!", "success");
+    } catch (err) {
+        AutoCareAPI.showToast(err.message, err.status === 401 ? "warn" : "error");
+    }
+});
+
+document.addEventListener("DOMContentLoaded", loadDb);
+</script>
+</body>
+</html>

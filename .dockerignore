@@ -1,0 +1,10 @@
+.git
+.gitignore
+.vercel
+node_modules
+autocare.db
+autocare.db-wal
+autocare.db-shm
+.env
+.env.*
+README.md

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare | Budget &amp; Cost Calculator (Expt 4)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">AUTO<span>CARE</span></a>
+</nav>
+
+<main class="page-container" style="max-width: 920px;">
+    <div class="page-header">
+        <div>
+            <p class="tagline">EXPERIMENT 4 · JS CALCULATOR (DIFFERENCE &amp; QUOTIENT)</p>
+            <h1>Budget &amp; <span>Cost Calculator</span></h1>
+            <p>Track remaining maintenance budget (Difference) and compute per-service, per-month, and affordable service counts (Quotient).</p>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="panel">
+            <h2>Enter Your Maintenance Budget</h2>
+            <div class="form-group">
+                <label for="totalBudget">Total Maintenance Budget (₹)</label>
+                <input type="number" id="totalBudget" min="0" value="15000" placeholder="e.g. 15000">
+            </div>
+            <div class="form-group">
+                <label for="spentAmount">Amount Already Spent (₹)</label>
+                <input type="number" id="spentAmount" min="0" value="6300" placeholder="e.g. 6300">
+            </div>
+            <div class="form-group">
+                <label for="plannedServices">Number of Planned Services</label>
+                <input type="number" id="plannedServices" min="1" value="4" placeholder="e.g. 4">
+            </div>
+            <div class="form-group">
+                <label for="monthsCount">Budget Horizon (Months)</label>
+                <input type="number" id="monthsCount" min="1" value="6" placeholder="e.g. 6">
+            </div>
+            <div class="form-group">
+                <label for="avgServiceCost">Average Cost Per Service (₹)</label>
+                <input type="number" id="avgServiceCost" min="1" value="1500" placeholder="e.g. 1500">
+            </div>
+            <div class="card-actions">
+                <button type="button" class="btn" onclick="calculateBudget()">Calculate Budget</button>
+                <button type="button" class="outline-btn" onclick="resetBudget()">Reset</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Difference &amp; Quotient Breakdown</h2>
+            <div id="budgetStatus" class="status-pill status-ok" style="margin-bottom: 14px;">Within Budget</div>
+            <div class="calc-metrics" id="budgetMetrics"></div>
+            <div style="margin-top: 20px;">
+                <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--muted);">
+                    <span>Budget Utilization</span>
+                    <span id="utilLabel">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="utilBar" style="width:0%"></div>
+                </div>
+            </div>
+            <div class="calc-result" id="budgetAdvice" style="margin-top: 18px; font-size: 14px;"></div>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <h3>AUTO<span>CARE</span></h3>
+    <p>Smart Vehicle Maintenance and Reminder System · Experiment 4</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script>
+function calculateBudget() {
+    const budget = Number(document.getElementById("totalBudget").value || 0);
+    const spent = Number(document.getElementById("spentAmount").value || 0);
+    const services = Number(document.getElementById("plannedServices").value || 0);
+    const months = Number(document.getElementById("monthsCount").value || 0);
+    const avgServiceCost = Number(document.getElementById("avgServiceCost").value || 0);
+
+    if (budget < 0 || spent < 0 || services <= 0 || months <= 0 || avgServiceCost <= 0) {
+        AutoCareAPI.showToast("Enter non-negative amounts and positive divisors.", "error");
+        return;
+    }
+
+    // DIFFERENCE
+    const remaining = budget - spent;
+
+    // QUOTIENTS
+    const perServiceAllowance = budget / services;
+    const avgMonthlySpend = spent / months;
+    const remainingMonthly = remaining / months;
+    const affordableServices = remaining > 0 ? Math.floor(remaining / avgServiceCost) : 0;
+    const utilization = budget > 0 ? (spent / budget) * 100 : 0;
+
+    const status = document.getElementById("budgetStatus");
+    if (remaining >= 0) {
+        status.className = "status-pill status-ok";
+        status.textContent = `✓ Surplus: ${AutoCareAPI.formatINR(remaining)} remaining`;
+    } else {
+        status.className = "status-pill status-danger";
+        status.textContent = `⚠ Deficit: Over budget by ${AutoCareAPI.formatINR(Math.abs(remaining))}`;
+    }
+
+    const metrics = document.getElementById("budgetMetrics");
+    metrics.innerHTML = "";
+    [
+        ["Remaining Budget (Diff)", AutoCareAPI.formatINR(remaining)],
+        ["Budget / Service (Quotient)", AutoCareAPI.formatINR(perServiceAllowance)],
+        ["Avg Spent / Month (Quotient)", AutoCareAPI.formatINR(avgMonthlySpend)],
+        ["Extra Services Affordable", String(affordableServices)]
+    ].forEach(([label, value]) => {
+        const box = document.createElement("div");
+        box.className = "metric-box";
+        const l = document.createElement("div");
+        l.className = "label";
+        l.textContent = label;
+        const v = document.createElement("div");
+        v.className = "value";
+        v.style.fontSize = "20px";
+        v.textContent = value;
+        box.append(l, v);
+        metrics.appendChild(box);
+    });
+
+    const capped = Math.min(100, Math.max(0, utilization));
+    document.getElementById("utilLabel").textContent = `${utilization.toFixed(1)}%`;
+    const bar = document.getElementById("utilBar");
+    bar.style.width = `${capped}%`;
+    bar.style.background = remaining < 0
+        ? "linear-gradient(90deg, #dc2626, #f87171)"
+        : utilization > 80
+            ? "linear-gradient(90deg, #d97706, #fbbf24)"
+            : "linear-gradient(90deg, #0059cc, #00d9ff)";
+
+    document.getElementById("budgetAdvice").textContent = remaining >= 0
+        ? `At ${AutoCareAPI.formatINR(remainingMonthly)} available per month over ${months} months, you can cover up to ${affordableServices} additional service(s) priced at ${AutoCareAPI.formatINR(avgServiceCost)}.`
+        : `You have exceeded your maintenance budget by ${AutoCareAPI.formatINR(Math.abs(remaining))}. Consider deferring non-safety tasks or increasing your reserve.`;
+}
+
+function resetBudget() {
+    document.getElementById("totalBudget").value = "";
+    document.getElementById("spentAmount").value = "";
+    document.getElementById("plannedServices").value = "1";
+    document.getElementById("monthsCount").value = "1";
+    document.getElementById("avgServiceCost").value = "1500";
+    calculateBudget();
+}
+
+document.addEventListener("DOMContentLoaded", calculateBudget);
+</script>
+</body>
+</html>

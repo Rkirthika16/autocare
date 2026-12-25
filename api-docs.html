@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare | REST API Backend Tester (Expt 7)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">AUTO<span>CARE</span></a>
+</nav>
+
+<main class="page-container">
+    <div class="page-header">
+        <div>
+            <p class="tagline">EXPERIMENT 7 · API BACKEND (GET &amp; POST)</p>
+            <h1>Vehicle, Task &amp; Reminder <span>REST APIs</span></h1>
+            <p>Test the live Node.js + SQLite backend endpoints right from your browser. Authenticated POST routes require logging in first.</p>
+        </div>
+        <a href="/api/xml/records" class="outline-btn btn-sm">Inspect Live XML Endpoint</a>
+    </div>
+
+    <div class="grid-2">
+        <div class="panel">
+            <h2>Request Builder</h2>
+            <div class="form-group">
+                <label for="presetSelect">Quick Presets</label>
+                <select id="presetSelect">
+                    <option value="GET|/api/health|">GET /api/health (Server Status)</option>
+                    <option value="GET|/api/services|">GET /api/services (Maintenance Catalogue)</option>
+                    <option value="GET|/api/vehicles|">GET /api/vehicles (List Vehicles)</option>
+                    <option value="GET|/api/tasks|">GET /api/tasks (List Tasks)</option>
+                    <option value="GET|/api/reminders|">GET /api/reminders (List Reminders)</option>
+                    <option value="POST|/api/tasks|task">POST /api/tasks (Create Maintenance Task)</option>
+                    <option value="POST|/api/reminders|reminder">POST /api/reminders (Create Reminder)</option>
+                    <option value="POST|/api/vehicles|vehicle">POST /api/vehicles (Create Vehicle)</option>
+                    <option value="GET|/api/db/overview|">GET /api/db/overview (SQLite Stats)</option>
+                </select>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="httpMethod">Method</label>
+                    <select id="httpMethod">
+                        <option>GET</option>
+                        <option>POST</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="endpoint">Endpoint</label>
+                    <input type="text" id="endpoint" value="/api/health">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="jsonBody">JSON Request Body (for POST)</label>
+                <textarea id="jsonBody" style="min-height:140px; font-family:Consolas, monospace;"></textarea>
+            </div>
+            <button type="button" class="btn" id="sendReqBtn">Send Request</button>
+        </div>
+
+        <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h2 style="margin:0;">Response</h2>
+                <span id="statusBadge" class="status-pill status-info">Idle</span>
+            </div>
+            <pre class="code-block" id="responseBox">Click "Send Request" to inspect a live API response.</pre>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <h3>AUTO<span>CARE</span></h3>
+    <p>Smart Vehicle Maintenance and Reminder System · Experiment 7</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script>
+const BODIES = {
+    task: JSON.stringify({ title: "Inspect Coolant Level", category: "Engine", priority: "Medium", due_date: "2027-01-25", estimated_cost: 400 }, null, 2),
+    reminder: JSON.stringify({ title: "Annual Insurance Check", due_date: "2027-03-15", reminder_type: "Insurance" }, null, 2),
+    vehicle: JSON.stringify({ brand: "Tata", model: "Nexon EV", year: 2025, reg_number: "TN-02-EV-9001", fuel_type: "Electric", transmission: "Automatic", odometer_km: 4100 }, null, 2)
+};
+
+document.getElementById("presetSelect").addEventListener("change", (e) => {
+    const [method, path, bodyKey] = e.target.value.split("|");
+    document.getElementById("httpMethod").value = method;
+    document.getElementById("endpoint").value = path;
+    document.getElementById("jsonBody").value = bodyKey ? BODIES[bodyKey] : "";
+});
+
+document.getElementById("sendReqBtn").addEventListener("click", async () => {
+    const method = document.getElementById("httpMethod").value;
+    const endpoint = document.getElementById("endpoint").value.trim();
+    const rawBody = document.getElementById("jsonBody").value.trim();
+    const badge = document.getElementById("statusBadge");
+    const box = document.getElementById("responseBox");
+    try {
+        const opts = { method };
+        if (method === "POST" && rawBody) opts.body = JSON.parse(rawBody);
+        const data = await AutoCareAPI.request(endpoint, opts);
+        badge.className = "status-pill status-ok";
+        badge.textContent = "200 OK";
+        box.textContent = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+    } catch (err) {
+        badge.className = "status-pill status-danger";
+        badge.textContent = err.status ? `HTTP ${err.status}` : "Error";
+        box.textContent = JSON.stringify({ error: err.message, details: err.data || null }, null, 2);
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare | All 15 Experiments Index</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">AUTO<span>CARE</span></a>
+</nav>
+
+<main class="page-container">
+    <div class="page-header">
+        <div>
+            <p class="tagline">PROJECT 2 · COMPLETE SYLLABUS MATRIX</p>
+            <h1>All 15 <span>Experiments</span></h1>
+            <p>One-click access to every deliverable in the Smart Vehicle Maintenance and Reminder System.</p>
+        </div>
+        <a href="dashboard.html" class="btn">Launch React Dashboard</a>
+    </div>
+
+    <div class="table-wrap">
+        <table class="ac-table">
+            <thead>
+                <tr>
+                    <th>Expt</th>
+                    <th>Lesson-Plan Topic</th>
+                    <th>Project Deliverable</th>
+                    <th>Used in Final Project As</th>
+                    <th>Live Link</th>
+                </tr>
+            </thead>
+            <tbody id="exptBody"></tbody>
+        </table>
+    </div>
+</main>
+
+<footer>
+    <h3>AUTO<span>CARE</span></h3>
+    <p>Smart Vehicle Maintenance and Reminder System</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script>
+const EXPERIMENTS = [
+    [1, "Static Pages – Home, Login, Registration, Profile", "User and vehicle-profile pages", "User interface", [["Home", "index.html"], ["Profile", "profile.html"]]],
+    [2, "Static Pages – Catalogue and Details", "Maintenance catalogue", "Display maintenance services", [["Catalogue", "catalogue.html"], ["Details", "service_details.html?service=oil"]]],
+    [3, "JS Calculator – Sum, Product", "Maintenance expense calculator", "Calculate maintenance expenses", [["calculator.html", "calculator.html"]]],
+    [4, "JS Calculator – Difference, Quotient", "Budget and cost calculator", "Calculate remaining budget", [["budget.html", "budget.html"]]],
+    [5, "XML – Vehicle Record", "XML vehicle and maintenance records", "Vehicle data representation", [["records.xml", "records.xml"], ["Live XML API", "/api/xml/records"]]],
+    [6, "XML + CSS with 3 Samples", "Styled maintenance-task list", "Display maintenance schedules", [["schedule.xml", "schedule.xml"]]],
+    [7, "API Backend – GET and POST", "Vehicle, task and reminder APIs", "Backend operations", [["API Tester", "api-docs.html"]]],
+    [8, "Authentication System", "User registration and login", "Secure access", [["Login", "login.html"], ["Register", "register.html"]]],
+    [9, "Shopping Cart and Payment", "Maintenance task selection", "Manage maintenance plans", [["cart.html", "cart.html"]]],
+    [10, "React Responsive UI + Cart", "Responsive maintenance dashboard", "Interactive frontend", [["dashboard.html", "dashboard.html"]]],
+    [11, "OTP Manager", "OTP verification", "User verification", [["otp.html", "otp.html"]]],
+    [12, "API Integration", "Vehicle and reminder API integration", "Full-stack connectivity", [["dashboard.html", "dashboard.html"], ["profile.html", "profile.html"]]],
+    [13, "Database Management", "Vehicle and maintenance database", "Store maintenance history", [["database.html", "database.html"]]],
+    [14, "Social Media App + Security", "Vehicle-owner community", "User discussions", [["community.html", "community.html"]]],
+    [15, "To-do List in React", "Maintenance checklist and reminders", "Track upcoming maintenance", [["checklist.html", "checklist.html"]]]
+];
+
+const tbody = document.getElementById("exptBody");
+EXPERIMENTS.forEach(([num, topic, deliv, role, links]) => {
+    const tr = document.createElement("tr");
+    const tdNum = document.createElement("td");
+    const pill = document.createElement("span");
+    pill.className = "status-pill status-info";
+    pill.textContent = `#${num}`;
+    tdNum.appendChild(pill);
+
+    const tdTopic = document.createElement("td");
+    tdTopic.textContent = topic;
+    const tdDeliv = document.createElement("td");
+    tdDeliv.textContent = deliv;
+    const tdRole = document.createElement("td");
+    tdRole.textContent = role;
+
+    const tdLinks = document.createElement("td");
+    tdLinks.style.display = "flex";
+    tdLinks.style.gap = "8px";
+    tdLinks.style.flexWrap = "wrap";
+    links.forEach(([label, href]) => {
+        const a = document.createElement("a");
+        a.href = href;
+        a.className = "outline-btn btn-sm";
+        a.textContent = label;
+        tdLinks.appendChild(a);
+    });
+
+    tr.append(tdNum, tdTopic, tdDeliv, tdRole, tdLinks);
+    tbody.appendChild(tr);
+});
+</script>
+</body>
+</html>

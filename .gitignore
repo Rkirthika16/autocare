@@ -1,0 +1,12 @@
+node_modules/
+autocare.db
+autocare.db-wal
+autocare.db-shm
+.env
+.env.*
+.vercel/
+*.log
+.DS_Store
+Thumbs.db
+
+.vercel
